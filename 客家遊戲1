@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>客家分布小遊戲</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      text-align: center;
+      background: #f7f7f7;
+      color: #333;
+    }
+    h1 {
+      color: #0066cc;
+    }
+    .question-box {
+      background: #fff;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 60%;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #4CAF50;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    #result {
+      font-size: 20px;
+      margin-top: 15px;
+    }
+    #timer {
+      font-size: 22px;
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 客家分布快問快答</h1>
+  <div class="question-box">
+    <p id="question">按下「開始」來測驗！</p>
+    <div id="options"></div>
+    <button onclick="startGame()">開始</button>
+    <p id="result"></p>
+    <p>得分：<span id="score">0</span></p>
+    <p id="timer">時間：30 秒</p>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "新竹客家主要是哪一類？", options: ["四縣", "海陸", "大埔"], answer: "海陸" },
+      { q: "苗栗客家主要是哪一類？", options: ["四縣", "海陸", "饒平"], answer: "四縣" },
+      { q: "屏東客家主要是哪一類？", options: ["四縣", "海陸", "詔安"], answer: "四縣" },
+      { q: "花蓮客家主要是哪一類？", options: ["海陸", "大埔", "四縣"], answer: "海陸" },
+      { q: "台東客家主要是哪一類？", options: ["四縣", "海陸", "大埔"], answer: "四縣" },
+      { q: "桃園中壢、龍潭客家多屬於？", options: ["四縣", "海陸", "詔安"], answer: "四縣" },
+      { q: "桃園新屋、觀音客家多屬於？", options: ["海陸", "大埔", "永定"], answer: "海陸" }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 30;
+
+    function startGame() {
+      currentQ = 0;
+      score = 0;
+      timeLeft = 30;
+      document.getElementById("score").innerText = score;
+      document.getElementById("result").innerText = "";
+      startTimer();
+      loadQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      document.getElementById("timer").innerText = "時間：" + timeLeft + " 秒";
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = "時間：" + timeLeft + " 秒";
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function loadQuestion() {
+      if (currentQ >= questions.length) {
+        endGame();
+        return;
+      }
+
+      const q = questions[currentQ];
+      document.getElementById("question").innerText = q.q;
+
+      let optionsHTML = "";
+      q.options.forEach(opt => {
+        optionsHTML += `<button onclick=\"checkAnswer('${opt}')\">${opt}</button>`;
+      });
+      document.getElementById("options").innerHTML = optionsHTML;
+    }
+
+    function checkAnswer(ans) {
+      const q = questions[currentQ];
+      if (ans === q.answer) {
+        document.getElementById("result").innerText = "✅ 答對了！";
+        score++;
+      } else {
+        document.getElementById("result").innerText = "❌ 答錯了！正確答案是：" + q.answer;
+      }
+      document.getElementById("score").innerText = score;
+      currentQ++;
+      setTimeout(loadQuestion, 1000);
+    }
+
+    function endGame() {
+      document.getElementById("question").innerText = "⏰ 時間到或題目結束！你的總分是：" + score;
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("result").innerText = "";
+    }
+  </script>
+</body>
+</html>
